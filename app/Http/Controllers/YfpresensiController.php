@@ -448,12 +448,22 @@ class YfpresensiController extends Controller
                 ->where('user_id', $kh->user_id)
                 ->get();
             $is_saturday = is_saturday($kh->date);
+            $punchMalam25Desember = petakan_punch_malam_25_desember_2026(
+                $kh->date,
+                $tablePresensi->pluck('time')->all(),
+            );
             // Batasanm Puasa
 
             // ok2 selama puasa jam kerja sabtu disamakan dengan hari biasa khusus utk YCME
             //plk
             // if (is_puasa($kh->date) && get_placement($kh->user_id) == 'YCME') {
-            if (is_puasa($kh->date)) {
+            if ($punchMalam25Desember !== null) {
+                $shift = 'Malam';
+                $first_in = $punchMalam25Desember['first_in'];
+                $first_out = $punchMalam25Desember['first_out'];
+                $second_in = $punchMalam25Desember['second_in'];
+                $second_out = $punchMalam25Desember['second_out'];
+            } elseif (is_puasa($kh->date)) {
                 if ($is_saturday) {
                     // JIKA HARI SABTU kkk
                     if (Carbon::parse($tablePresensi[0]->time)->betweenIncluded('05:30', '13:00')) {
@@ -736,6 +746,9 @@ class YfpresensiController extends Controller
             }
             // Batasana Akhir Puasa
 
+            if (is_punch_ganda_overtime_in_25_desember_2026($tgl, $second_out, $overtime_in)) {
+                $overtime_in = null;
+            }
             $no_scan = noScan($first_in, $first_out, $second_in, $second_out, $overtime_in, $overtime_out);
             $late = late_check_detail($first_in, $first_out, $second_in, $second_out, $overtime_in, $shift, $tgl, $kh->user_id);
             $dataKaryawan = Karyawan::where('id_karyawan', $user_id)->first();

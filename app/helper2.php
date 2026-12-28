@@ -110,7 +110,7 @@ function build_payroll_os($month, $year)
             //loop ini utk 1 user selama 22 hari
             $get_placement = get_placement($dataId[0]->user_id);
             foreach ($dataId as $d) {
-                $is_saturday = is_saturday($d->date);
+                $is_saturday = is_saturday($d->date, $d->shift);
                 $is_sunday = is_sunday($d->date);
                 $is_friday = is_friday($d->date);
                 if ($d->no_scan === null) {
@@ -171,6 +171,9 @@ function build_payroll_os($month, $year)
                         } else {
                             $jam_kerja = 8;
                         }
+                    }
+                    if (is_jadwal_khusus_25_desember_2026($d->date)) {
+                        $jam_kerja = min($jam_kerja, 6);
                     }
                     if ($d->karyawan->jabatan_id == 17 && $is_sunday) {
                         $jam_kerja = hitung_jam_kerja($d->first_in, $d->first_out, $d->second_in, $d->second_out, $d->late, $d->shift, $d->date, $d->karyawan->jabatan_id, $get_placement);

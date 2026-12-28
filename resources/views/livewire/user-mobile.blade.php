@@ -530,7 +530,7 @@
                                                             $tambahan_shift_malam = 0;
 
                                                             if ($d->shift == 'Malam') {
-                                                                if (is_saturday($d->date)) {
+                                                                if (is_saturday($d->date, $d->shift)) {
                                                                     if ($jam_kerja >= 6) {
                                                                         // $jam_lembur = $jam_lembur + 1;
                                                                         $tambahan_shift_malam = 1;
@@ -567,6 +567,9 @@
                                                                     $jam_kerja = 8;
                                                                 }
                                                             }
+                                                            if (is_jadwal_khusus_25_desember_2026($d->date)) {
+                                                                $jam_kerja = min($jam_kerja, 6);
+                                                            }
 
                                                             if ($d->karyawan->jabatan_id == 17 && is_sunday($d->date)) {
                                                                 $jam_kerja = hitung_jam_kerja(
@@ -584,7 +587,7 @@
 
                                                             if (
                                                                 $d->karyawan->jabatan_id == 17 &&
-                                                                is_saturday($d->date)
+                                                                is_saturday($d->date, $d->shift)
                                                             ) {
                                                                 $jam_lembur = 0;
                                                             }
