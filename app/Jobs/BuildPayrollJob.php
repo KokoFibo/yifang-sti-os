@@ -137,7 +137,7 @@ class BuildPayrollJob implements ShouldQueue
                         }
 
                         if ($d->shift == 'Malam') {
-                            if (is_saturday($d->date)) {
+                            if (is_saturday($d->date, $d->shift)) {
                                 if ($jam_kerja >= 6) {
                                     $tambahan_shift_malam = 1;
                                 }
@@ -165,12 +165,15 @@ class BuildPayrollJob implements ShouldQueue
                                 $jam_kerja = 8;
                             }
                         }
+                        if (is_jadwal_khusus_25_desember_2026($d->date)) {
+                            $jam_kerja = min($jam_kerja, 6);
+                        }
 
                         if($d->karyawan->jabatan == 'Satpam' && is_sunday($d->date)) {
                             $jam_kerja = hitung_jam_kerja($d->first_in, $d->first_out, $d->second_in, $d->second_out, $d->late, $d->shift, $d->date, $d->karyawan->jabatan);
 
                         }
-                        if($d->karyawan->jabatan == 'Satpam' && is_saturday($d->date)) {
+                        if($d->karyawan->jabatan == 'Satpam' && is_saturday($d->date, $d->shift)) {
                             $jam_lembur = 0;
                         }
 
